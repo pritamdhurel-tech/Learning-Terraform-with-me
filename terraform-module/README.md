@@ -15,11 +15,11 @@ instance uses subnet 1 and the second production-style instance uses subnet 2.
 
 ## Environment configuration
 
-| Environment      | Module label | VPC CIDR       | Subnet CIDRs                   | EC2 instances | Instance type | Root volume |
-| ---------------- | ------------ | -------------- | ------------------------------ | ------------: | ------------- | ----------: |
-| Development      | `dev-app`    | `10.0.0.0/16`  | `10.0.1.0/24`                  |             1 | `t2.micro`    | 8 GiB `gp3` |
-| Staging          | `stg-app`    | `10.0.0.0/16`  | `10.0.1.0/24`                  |             1 | `t2.nano`     | 8 GiB `gp3` |
-| Production-style | `prd-app`    | `172.0.0.0/16` | `172.0.1.0/24`, `172.0.2.0/24` |             2 | `t2.medium`   | 8 GiB `gp3` |
+| Environment      | Module label | VPC CIDR       | Subnet CIDRs                   | EC2 instances | Instance type |  Root volume |
+| ---------------- | ------------ | -------------- | ------------------------------ | ------------: | ------------- | -----------: |
+| Development      | `dev-app`    | `10.0.0.0/16`  | `10.0.1.0/24`                  |             1 | `t2.micro`    |  8 GiB `gp3` |
+| Staging          | `stg-app`    | `10.0.0.0/16`  | `10.0.1.0/24`                  |             1 | `t2.nano`     |  8 GiB `gp3` |
+| Production-style | `prd-app`    | `172.0.0.0/16` | `172.0.1.0/24`, `172.0.2.0/24` |             2 | `t2.medium`   | 20 GiB `gp3` |
 
 All environments use Ubuntu AMIs discovered dynamically in `ap-south-1`.
 Development and staging run in Availability Zone `ap-south-1a`; the

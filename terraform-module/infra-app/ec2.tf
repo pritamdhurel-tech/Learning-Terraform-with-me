@@ -26,7 +26,7 @@ resource "aws_instance" "myInstance" {
 
     # storage
     root_block_device {
-      volume_size = var.env == "prod" ? 20 : 8
+      volume_size = var.env == "prd" ? 20 : 8
       volume_type = var.ec2_volume_type
     }
 

@@ -92,7 +92,7 @@ resource "aws_security_group" "my-Security-Group" {
         to_port = 22
         protocol = "tcp"
         description = "TO allow ssh into the server "
-        cidr_blocks = ["0.0.0.0/0"]
+        cidr_blocks = ["27.34.69.72/32"]
     }
 
     ingress {

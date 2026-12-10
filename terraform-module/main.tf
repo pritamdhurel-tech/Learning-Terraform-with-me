@@ -40,8 +40,8 @@ module "prd-app" {
   instance_type = "t2.medium"
   ec2_ami_id           = data.aws_ami.ubuntu.id
   ec2_volume_type = "gp3"
-  vpc_cidr_block = "172.0.0.0/16"
-  cidr_block = ["172.0.1.0/24", "172.0.2.0/24"]
+  vpc_cidr_block = "172.16.0.0/16"
+  cidr_block = ["172.16.1.0/24", "172.16.2.0/24"]
   subnet_availability_zone = ["ap-south-1a", "ap-south-1b"]
 }
 
