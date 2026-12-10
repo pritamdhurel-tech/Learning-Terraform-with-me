@@ -3,3 +3,4 @@ terraform.tfstate.backup
 terra-form-ec2-key
 .terraform.lock.hcl
 .terraform
+architecture.drawio

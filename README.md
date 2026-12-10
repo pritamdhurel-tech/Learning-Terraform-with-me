@@ -10,76 +10,16 @@ environment-specific settings to three instances of `infra-app`.
 
 ## Architecture
 
-```mermaid
-flowchart TB
-    Root["Root Terraform configuration<br/>main.tf"]
-    Ami["Latest matching Ubuntu AMI<br/>AWS ap-south-1"]
-    Root -->|passes environment-specific inputs| Dev
-    Root -->|passes environment-specific inputs| Stg
-    Root -->|passes environment-specific inputs| Prd
-    Ami --> Dev
-    Ami --> Stg
-    Ami --> Prd
-
-    subgraph Dev["Development module instance"]
-        DVPC["Custom VPC<br/>10.0.0.0/16"]
-        DSub["Public subnet<br/>10.0.1.0/24"]
-        DIGW["Internet Gateway"]
-        DRT["Route table<br/>0.0.0.0/0 to IGW"]
-        DEC2["1 × t2.micro EC2<br/>Nginx + Docker"]
-        DS3["Private S3 bucket"]
-        DVPC --> DSub
-        DVPC --> DIGW
-        DSub --- DRT
-        DRT --> DIGW
-        DVPC --> DEC2
-        DVPC --> DS3
-    end
-
-    subgraph Stg["Staging module instance"]
-        SVPC["Custom VPC<br/>10.0.0.0/16"]
-        SSub["Public subnet<br/>10.0.1.0/24"]
-        SIGW["Internet Gateway"]
-        SRT["Route table<br/>0.0.0.0/0 to IGW"]
-        SEC2["1 × t2.nano EC2<br/>Nginx + Docker"]
-        SS3["Private S3 bucket"]
-        SVPC --> SSub
-        SVPC --> SIGW
-        SSub --- SRT
-        SRT --> SIGW
-        SVPC --> SEC2
-        SVPC --> SS3
-    end
-
-    subgraph Prd["Production-style module instance"]
-        PVPC["Custom VPC<br/>172.0.0.0/16"]
-        PSub1["Public subnet 1<br/>172.0.1.0/24"]
-        PSub2["Public subnet 2<br/>172.0.2.0/24"]
-        PIGW["Internet Gateway"]
-        PRT["Route table<br/>0.0.0.0/0 to IGW"]
-        PEC2["2 × t2.medium EC2<br/>Nginx + Docker"]
-        PS3["Private S3 bucket"]
-        PVPC --> PSub1
-        PVPC --> PSub2
-        PVPC --> PIGW
-        PSub1 --- PRT
-        PSub2 --- PRT
-        PRT --> PIGW
-        PVPC --> PEC2
-        PVPC --> PS3
-    end
-```
-
 EC2 instances are placed in subnets based on their list index. The first
 instance uses subnet 1 and the second production-style instance uses subnet 2.
 
 ## Environment configuration
 
-| Environment | Module label | VPC CIDR | Subnet CIDRs | EC2 instances | Instance type | Root volume |
-|---|---|---|---|---:|---|---:|
-| Development | `dev-app` | `10.0.0.0/16` | `10.0.1.0/24` | 1 | `t2.micro` | 8 GiB `gp3` |
-| Staging | `stg-app` | `10.0.0.0/16` | `10.0.1.0/24` | 1 | `t2.nano` | 8 GiB `gp3` |
-| Production-style | `prd-app` | `172.0.0.0/16` | `172.0.1.0/24`, `172.0.2.0/24` | 2 | `t2.medium` | 8 GiB `gp3` |
+| Environment      | Module label | VPC CIDR       | Subnet CIDRs                   | EC2 instances | Instance type | Root volume |
+| ---------------- | ------------ | -------------- | ------------------------------ | ------------: | ------------- | ----------: |
+| Development      | `dev-app`    | `10.0.0.0/16`  | `10.0.1.0/24`                  |             1 | `t2.micro`    | 8 GiB `gp3` |
+| Staging          | `stg-app`    | `10.0.0.0/16`  | `10.0.1.0/24`                  |             1 | `t2.nano`     | 8 GiB `gp3` |
+| Production-style | `prd-app`    | `172.0.0.0/16` | `172.0.1.0/24`, `172.0.2.0/24` |             2 | `t2.medium`   | 8 GiB `gp3` |
 
 All environments use Ubuntu AMIs discovered dynamically in `ap-south-1`.
 Development and staging run in Availability Zone `ap-south-1a`; the
@@ -150,21 +90,21 @@ terraform destroy
 Review the plan before applying. AWS resources may incur charges. S3 bucket
 names must be globally unique; the names are:
 
-| Environment | Bucket name |
-|---|---|
-| Development | `dev-bucket-infra-app-021` |
-| Staging | `stg-bucket-infra-app-021` |
+| Environment      | Bucket name                |
+| ---------------- | -------------------------- |
+| Development      | `dev-bucket-infra-app-021` |
+| Staging          | `stg-bucket-infra-app-021` |
 | Production-style | `prd-bucket-infra-app-021` |
 
 ## Outputs
 
-| Output | Source |
-|---|---|
-| `dev_infra_app_public_ips` | Development EC2 public IP list |
-| `dev_infra_app_public_dns` | Development EC2 public DNS list |
-| `stg_infra_app_public_ips` | Staging EC2 public IP list |
-| `stg_infra_app_public_dns` | Staging EC2 public DNS list |
-| `prd_infra_app_public_ips` | Production-style EC2 public IP list |
+| Output                     | Source                               |
+| -------------------------- | ------------------------------------ |
+| `dev_infra_app_public_ips` | Development EC2 public IP list       |
+| `dev_infra_app_public_dns` | Development EC2 public DNS list      |
+| `stg_infra_app_public_ips` | Staging EC2 public IP list           |
+| `stg_infra_app_public_dns` | Staging EC2 public DNS list          |
+| `prd_infra_app_public_ips` | Production-style EC2 public IP list  |
 | `prd_infra_app_public_dns` | Production-style EC2 public DNS list |
 
 ## Security and production considerations
