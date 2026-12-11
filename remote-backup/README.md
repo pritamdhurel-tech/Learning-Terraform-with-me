@@ -22,9 +22,11 @@ repository conventions that a company can apply to real AWS environments.
 
 ## Architecture
 
+# Remote backup Architecture diagram
+
 ![Remote backup Architecture diagram](terraform-remote-architecture.gif)
 
-Flowchart
+# Remote backup flowchart diagram
 
 ![Remote backup flowchart diagram](terraform-remote-flowchart.jpg)
 
