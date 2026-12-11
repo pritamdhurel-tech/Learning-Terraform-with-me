@@ -1,0 +1,6 @@
+terraform.tfstate
+terraform.tfstate.backup
+remote-backup-ec2-key
+.terraform.lock.hcl
+.terraform
+architecture.drawio
