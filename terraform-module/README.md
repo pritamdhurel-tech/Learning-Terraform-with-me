@@ -12,7 +12,7 @@ environment-specific settings to three instances of `infra-app`.
 
 ![Architecture diagram](Terraform-AWS-Infrastructure-Module-Architecture.gif)
 
-![Architecture flowchart](architecture-flowchart.drawio)
+![Architecture flowchart](architecture-flowchart.png)
 
 EC2 instances are placed in subnets based on their list index. The first
 instance uses subnet 1 and the second production-style instance uses subnet 2.
