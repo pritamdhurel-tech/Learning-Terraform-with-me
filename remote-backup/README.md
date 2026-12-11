@@ -22,75 +22,11 @@ repository conventions that a company can apply to real AWS environments.
 
 ## Architecture
 
-```mermaid
-flowchart TD
-    User["Developer / Automation"] -->|terraform init, plan, apply| TF["Terraform CLI"]
+![Remote backup Architecture diagram](terraform-remote-architecture.gif)
 
-    subgraph Bootstrap["Stage 1: Create infrastructure without an S3 backend"]
-        TF -->|"No backend block: local state"| Local["Local state<br/>terraform.tfstate"]
-        TF --> Config["Terraform configuration"]
-        Config --> AWS
-        Local -.->|"State recorded locally"| TF
-    end
+Flowchart
 
-    subgraph AWS["Amazon Web Services - ap-south-1"]
-        subgraph Network["Custom VPC: 10.0.0.0/16"]
-            IGW["Internet Gateway<br/>Internet access"]
-            RT["Public Route Table<br/>0.0.0.0/0 -> IGW"]
-            Subnet["Public Subnet<br/>10.0.0.0/24<br/>ap-south-1a"]
-            SG["Security Group automate-sg<br/>Inbound: TCP 22, 80, 8000<br/>Outbound: all IPv4 traffic"]
-            Key["EC2 Key Pair<br/>remote-backup-ec2-key"]
-
-            IGW --> RT
-            RT -->|"Associates route for public traffic"| Subnet
-            Subnet --> EC2Micro
-            Subnet --> EC2Medium
-            SG --> EC2Micro
-            SG --> EC2Medium
-            Key --> EC2Micro
-            Key --> EC2Medium
-
-            EC2Micro["EC2 Instance<br/>terraform-automate-micro-instance<br/>t2.micro"]
-            EC2Medium["EC2 Instance<br/>terraform-automate-medium-instance<br/>t2.medium"]
-        end
-
-        Bucket["S3 Bucket<br/>my-common-state-remote-backups-54321<br/>force_destroy = true"]
-    end
-
-    Internet["Internet"] <-->|"HTTP 80, application 8000, SSH 22"| IGW
-    TF -->|"First apply creates AWS resources and bucket"| AWS
-
-    subgraph Migration["Stage 2: Configure and migrate to the remote backend"]
-        TF -.->|"Terraform detects backend change"| Backend["S3 Backend Configuration<br/>terraform.tf"]
-        Backend -->|"terraform init -migrate-state"| State["Remote State<br/>terraform.tfstate"]
-        Local -->|"Copy existing state to S3"| State
-        State -->|"Encrypted at rest"| Bucket
-        State -->|"Native S3 lockfile with use_lockfile"| Lock["State Lock / Concurrency Protection"]
-        TF <-->|"Read and write remote state"| State
-    end
-
-    subgraph Output["Terraform Outputs"]
-        EC2IP["ec2_public_ip<br/>Public IP list"]
-        EC2DNS["ec2_public_dns<br/>Public DNS list"]
-    end
-
-    EC2Micro --> EC2IP
-    EC2Medium --> EC2IP
-    EC2Micro --> EC2DNS
-    EC2Medium --> EC2DNS
-
-    classDef terra fill:#7B42BC,stroke:#4C2A85,color:#fff
-    classDef aws fill:#FF9900,stroke:#A85F00,color:#111
-    classDef network fill:#DCEEFF,stroke:#4472C4,color:#111
-    classDef state fill:#E8F5E9,stroke:#388E3C,color:#111
-    classDef compute fill:#FFF2CC,stroke:#BF9000,color:#111
-
-    class TF,Config,Backend terra
-    class AWS,Bucket,IGW,RT aws
-    class Network,Subnet,SG,Key network
-    class Local,State,Lock state
-    class EC2Micro,EC2Medium compute
-```
+![Remote backup flowchart diagram](terraform-remote-flowchart.jpg)
 
 The VPC uses `10.0.0.0/16`, and the public subnet uses `10.0.0.0/24` in
 `ap-south-1a`. The subnet automatically assigns public IP addresses. The security
